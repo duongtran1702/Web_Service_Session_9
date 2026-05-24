@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <!-- Định nghĩa Appender mặc định để in log ra Console dưới định dạng JSON -->
+    <appender name="JSON" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+            <!-- Bao gồm tất cả các giá trị từ MDC (Mapped Diagnostic Context) vào log -->
+            <includeMdc>true</includeMdc>
+        </encoder>
+    </appender>
+
+    <!-- Cấu hình riêng cho môi trường 'dev' -->
+    <springProfile name="dev">
+        <root level="DEBUG">
+            <appender-ref ref="JSON" />
+        </root>
+    </springProfile>
+
+    <!-- Cấu hình riêng cho môi trường 'prod' -->
+    <springProfile name="prod">
+        <!-- Định nghĩa Appender ghi log vào file với cơ chế xoay vòng (rolling) -->
+        <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+            <file>logs/app.log</file>
+            <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+                <!-- Quy tắc đặt tên file: theo ngày và số thứ tự khi file vượt quá kích thước -->
+                <fileNamePattern>logs/app-%d{yyyy-MM-dd}.%i.log</fileNamePattern>
+                <!-- Giới hạn kích thước tối đa mỗi file là 10MB -->
+                <maxFileSize>10MB</maxFileSize>
+                <!-- Lưu giữ lịch sử file log trong 30 ngày -->
+                <maxHistory>30</maxHistory>
+            </rollingPolicy>
+            <!-- Sử dụng định dạng JSON cho log file -->
+            <encoder class="net.logstash.logback.encoder.LogstashEncoder" />
+        </appender>
+
+        <!-- Thiết lập mức độ log tối thiểu là INFO cho môi trường sản xuất -->
+        <root level="INFO">
+            <appender-ref ref="FILE" />
+        </root>
+    </springProfile>
+</configuration>
